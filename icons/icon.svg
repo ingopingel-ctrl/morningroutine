@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="62%" r="48%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.32" />
+      <stop offset="65%" stop-color="#F59E0B" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#111318" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sunGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FCD34D" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="50%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="#111318" />
+  <circle cx="256" cy="256" r="220" fill="url(#glow)" />
+
+  <!-- Subtle background ring -->
+  <circle
+    cx="256"
+    cy="256"
+    r="168"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-opacity="0.09"
+    stroke-width="24"
+  />
+
+  <!-- Timer progress arc (approx 75% around from top) -->
+  <circle
+    cx="256"
+    cy="256"
+    r="168"
+    fill="none"
+    stroke="url(#arcGrad)"
+    stroke-width="24"
+    stroke-linecap="round"
+    stroke-dasharray="790 1056"
+    transform="rotate(-90 256 256)"
+  />
+
+  <!-- Rising sun half-circle -->
+  <path
+    d="M 164 294 A 92 92 0 0 1 348 294 Z"
+    fill="url(#sunGrad)"
+  />
+
+  <!-- Horizon line -->
+  <line
+    x1="126"
+    y1="306"
+    x2="386"
+    y2="306"
+    stroke="#F8FAFC"
+    stroke-opacity="0.88"
+    stroke-width="14"
+    stroke-linecap="round"
+  />
+
+  <!-- Soft lower reflection bar -->
+  <line
+    x1="184"
+    y1="336"
+    x2="328"
+    y2="336"
+    stroke="#F59E0B"
+    stroke-opacity="0.55"
+    stroke-width="10"
+    stroke-linecap="round"
+  />
+</svg>
