@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#111318" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Morning Routine" />
+    <meta
+      name="description"
+      content="9 Übungen, je 60 Sekunden – deine tägliche Morgen-Routine fürs iPhone."
+    />
+
+    <title>Morning Routine</title>
+
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" data-phase="home">
+      <!-- HOME VIEW -->
+      <section id="view-home" class="view is-active" aria-label="Übersicht">
+        <header class="home-header">
+          <div>
+            <p class="eyebrow">Morgen-Routine</p>
+            <h1 class="app-title">9 Moves · Wach in den Tag</h1>
+          </div>
+          <button
+            id="btn-open-settings"
+            class="icon-btn"
+            type="button"
+            aria-label="Einstellungen öffnen"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </button>
+        </header>
+
+        <section class="streak-card" aria-label="Aktivität und Serie">
+          <div class="streak-top">
+            <div class="streak-count-wrap">
+              <span class="streak-flame" aria-hidden="true">☀️</span>
+              <div>
+                <div id="home-streak-text" class="streak-value">0 Tage Serie</div>
+                <div id="home-streak-sub" class="streak-sub">Starte heute deine erste Einheit</div>
+              </div>
+            </div>
+            <div id="home-total-sessions" class="sessions-pill">0× gesamt</div>
+          </div>
+          <div id="home-week-dots" class="week-dots" aria-label="Diese Woche"></div>
+        </section>
+
+        <button id="btn-start-routine" class="primary-cta" type="button">
+          <span class="cta-main">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.14v14l11-7-11-7Z" />
+            </svg>
+            <span>Starten</span>
+          </span>
+          <span id="home-total-duration" class="cta-duration">9:32</span>
+        </button>
+
+        <div class="list-header">
+          <h2>Alle 9 Übungen</h2>
+          <span id="home-timing-summary" class="list-meta">60s Übung · 4s Pause</span>
+        </div>
+
+        <ol id="exercise-list" class="exercise-list"></ol>
+      </section>
+
+      <!-- WORKOUT VIEW -->
+      <section id="view-workout" class="view" aria-label="Training" hidden>
+        <header class="workout-top">
+          <div id="segment-bar" class="segment-bar" aria-label="Fortschritt"></div>
+          <div class="workout-meta-row">
+            <span id="workout-step-label" class="workout-step">Übung 1 / 9</span>
+            <div class="workout-top-actions">
+              <button
+                id="btn-quick-sound"
+                class="mini-icon-btn"
+                type="button"
+                aria-label="Ton umschalten"
+              >
+                <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <line x1="23" y1="9" x2="17" y2="15" />
+                  <line x1="17" y1="9" x2="23" y2="15" />
+                </svg>
+              </button>
+              <button
+                id="btn-exit-workout"
+                class="mini-icon-btn"
+                type="button"
+                aria-label="Training beenden"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="workout-heading">
+          <span id="workout-phase-badge" class="phase-badge">Jetzt</span>
+          <h2 id="workout-title" class="workout-title">Lymphatic Hops</h2>
+          <p id="workout-cue" class="workout-cue">
+            Locker auf den Fußballen federn, Arme entspannt ausschütteln.
+          </p>
+        </div>
+
+        <main class="workout-stage">
+          <div class="stage-card">
+            <div id="visual-stage" class="visual-stage"></div>
+            <div class="timer-ring-wrap">
+              <svg class="timer-ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+                <circle class="timer-ring-bg" cx="110" cy="110" r="98" />
+                <circle
+                  id="timer-ring-progress"
+                  class="timer-ring-progress"
+                  cx="110"
+                  cy="110"
+                  r="98"
+                />
+              </svg>
+              <div class="timer-readout">
+                <span id="timer-value" class="timer-value">60</span>
+                <span id="timer-unit" class="timer-unit">Sekunden</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <footer class="workout-controls">
+          <button id="btn-prev" class="control-side" type="button" aria-label="Vorherige Übung">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+            </svg>
+            <span>Zurück</span>
+          </button>
+
+          <button id="btn-toggle" class="control-play" type="button" aria-label="Pausieren">
+            <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1.2" />
+              <rect x="14" y="5" width="4" height="14" rx="1.2" />
+            </svg>
+            <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+              <path d="M8 5.14v14l11-7-11-7Z" />
+            </svg>
+          </button>
+
+          <button id="btn-next" class="control-side" type="button" aria-label="Nächste Übung">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
+            </svg>
+            <span>Weiter</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- COMPLETE VIEW -->
+      <section id="view-complete" class="view" aria-label="Abgeschlossen" hidden>
+        <div class="complete-content">
+          <div class="complete-badge" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="28" fill="rgba(245, 158, 11, 0.16)" stroke="#F59E0B" stroke-width="2.5" />
+              <path d="M21 33.5 L28.5 41 L43.5 24.5" stroke="#FCD34D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <p class="eyebrow">Morgen-Routine erledigt</p>
+          <h2 class="complete-title">Geschafft!</h2>
+          <p id="complete-summary" class="complete-summary">
+            9 Übungen in 9:32 Min absolviert. Starker Start in den Tag.
+          </p>
+
+          <section class="streak-card complete-streak">
+            <div class="streak-top">
+              <div class="streak-count-wrap">
+                <span class="streak-flame" aria-hidden="true">🔥</span>
+                <div>
+                  <div id="complete-streak-text" class="streak-value">1 Tag Serie</div>
+                  <div class="streak-sub">Heute abgehakt</div>
+                </div>
+              </div>
+            </div>
+            <div id="complete-week-dots" class="week-dots"></div>
+          </section>
+
+          <div class="complete-actions">
+            <button id="btn-complete-home" class="primary-cta complete-cta" type="button">
+              Zur Übersicht
+            </button>
+            <button id="btn-complete-again" class="secondary-cta" type="button">
+              Nochmal starten
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS SHEET MODAL -->
+      <div id="settings-modal" class="modal-backdrop" hidden>
+        <div
+          class="modal-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="settings-title"
+        >
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-header">
+            <h2 id="settings-title">Einstellungen</h2>
+            <button id="btn-close-settings" class="mini-icon-btn" type="button" aria-label="Schließen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Übungsdauer</label>
+            <div id="work-options" class="segmented-control" role="group" aria-label="Übungsdauer">
+              <button type="button" data-work="30">30s</button>
+              <button type="button" data-work="45">45s</button>
+              <button type="button" data-work="60">60s</button>
+              <button type="button" data-work="90">90s</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Wechselpause zwischen Übungen</label>
+            <div id="rest-options" class="segmented-control" role="group" aria-label="Wechselpause">
+              <button type="button" data-rest="0">0s</button>
+              <button type="button" data-rest="4">4s</button>
+              <button type="button" data-rest="6">6s</button>
+              <button type="button" data-rest="10">10s</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-row-title">Gong &amp; Countdown-Töne</div>
+              <div class="setting-row-sub">Sanfte Signale bei Wechsel &amp; 3-2-1</div>
+            </div>
+            <label class="switch">
+              <input id="toggle-sound" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-row-title">Sprachansage</div>
+              <div class="setting-row-sub">Nächste Übung in der Pause ansagen</div>
+            </div>
+            <label class="switch">
+              <input id="toggle-voice" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <button id="btn-save-settings" class="primary-cta sheet-done-btn" type="button">
+            Fertig
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
