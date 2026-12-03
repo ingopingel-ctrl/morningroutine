@@ -1,4 +1,4 @@
-const CACHE_NAME = 'morning-routine-v2';
+const CACHE_NAME = 'morning-routine-v4';
 
 const PRECACHE_ASSETS = [
   './',
@@ -21,6 +21,17 @@ const PRECACHE_ASSETS = [
   './images/07-marches.jpg',
   './images/08-ballet-squats.jpg',
   './images/09-horseback-stance.jpg',
+  // Optional: Kommentare entfernen, sobald eigene MP3-Clips in ./audio/ liegen:
+  // './audio/01-lymphatic-hops.mp3',
+  // './audio/02-body-waves.mp3',
+  // './audio/03-trunk-twists.mp3',
+  // './audio/04-arm-waves.mp3',
+  // './audio/05-dead-arms.mp3',
+  // './audio/06-golf-swings.mp3',
+  // './audio/07-marches.mp3',
+  // './audio/08-ballet-squats.mp3',
+  // './audio/09-horseback-stance.mp3',
+  // './audio/10-complete.mp3',
 ];
 
 self.addEventListener('install', (event) => {
