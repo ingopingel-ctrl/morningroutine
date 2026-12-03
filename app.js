@@ -1,12 +1,19 @@
-import { EXERCISES, DEFAULT_SETTINGS } from './exercises.js';
+import {
+  EXERCISES,
+  DEFAULT_SETTINGS,
+  VOICE_CLIPS,
+  getExerciseAudioUrl,
+  getCompleteAudioUrl,
+} from './exercises.js';
 import {
   unlockAudio,
   playStartGong,
   playCountdownTick,
   playRestChime,
   playCompleteFanfare,
-  speak,
-  stopSpeech,
+  preloadVoiceClips,
+  playVoiceCue,
+  stopVoice,
 } from './audio.js';
 
 const STORAGE_SETTINGS_KEY = 'morningRoutine.settings.v1';
@@ -63,6 +70,8 @@ const el = {
   restOptions: document.getElementById('rest-options'),
   toggleSound: document.getElementById('toggle-sound'),
   toggleVoice: document.getElementById('toggle-voice'),
+  voiceModeLabel: document.getElementById('voice-mode-label'),
+  btnTestVoice: document.getElementById('btn-test-voice'),
 };
 
 const state = {
@@ -511,7 +520,11 @@ function enterWorkPhase(index, { playGong = true, announce = false } = {}) {
     playStartGong(state.settings.soundEnabled);
   }
   if (announce) {
-    speak(exercise.name, state.settings.voiceEnabled);
+    playVoiceCue({
+      clipUrl: getExerciseAudioUrl(exercise),
+      fallbackText: exercise.name,
+      enabled: state.settings.voiceEnabled,
+    });
   }
 
   startTimerLoop();
@@ -538,7 +551,11 @@ function enterRestPhase(nextIndex) {
   updateTimerDisplay(state.phaseDurationMs);
 
   playRestChime(state.settings.soundEnabled);
-  speak(`Nächste Übung: ${nextExercise.name}`, state.settings.voiceEnabled);
+  playVoiceCue({
+    clipUrl: getExerciseAudioUrl(nextExercise),
+    fallbackText: `Next: ${nextExercise.name}`,
+    enabled: state.settings.voiceEnabled,
+  });
 
   startTimerLoop();
 }
@@ -563,7 +580,13 @@ function handlePhaseFinished() {
 
 function startWorkout(startIndex = 0) {
   unlockAudio();
-  stopSpeech();
+  stopVoice();
+  if (VOICE_CLIPS.enabled) {
+    preloadVoiceClips([
+      ...EXERCISES.map(getExerciseAudioUrl),
+      getCompleteAudioUrl(),
+    ]);
+  }
   setScreen('workout');
   updateSoundIcon();
   acquireWakeLock();
@@ -572,10 +595,16 @@ function startWorkout(startIndex = 0) {
 
 function finishWorkout() {
   stopTimerLoop();
-  stopSpeech();
+  stopVoice();
   releaseWakeLock();
   recordCompletedWorkout();
   playCompleteFanfare(state.settings.soundEnabled);
+  playVoiceCue({
+    clipUrl: getCompleteAudioUrl(),
+    fallbackText: 'Well done.',
+    enabled: state.settings.voiceEnabled,
+    delayMs: 550,
+  });
 
   const totalSec = getTotalRoutineSeconds();
   el.completeSummary.textContent = `${EXERCISES.length} Übungen in ${formatDuration(totalSec)} Min absolviert. Starker Start in den Tag.`;
@@ -590,7 +619,7 @@ function finishWorkout() {
 
 function exitWorkout() {
   stopTimerLoop();
-  stopSpeech();
+  stopVoice();
   releaseWakeLock();
   state.phase = 'home';
   state.isPaused = false;
@@ -610,7 +639,7 @@ function togglePause() {
     state.remainingMs = Math.max(0, state.phaseEndTime - Date.now());
     state.isPaused = true;
     stopTimerLoop();
-    stopSpeech();
+    stopVoice();
     updatePauseUI();
   }
 }
@@ -618,7 +647,7 @@ function togglePause() {
 function handlePrev() {
   if (state.screen !== 'workout') return;
   unlockAudio();
-  stopSpeech();
+  stopVoice();
   if (state.phase === 'rest') {
     enterWorkPhase(Math.max(0, state.currentIndex - 1), {
       playGong: true,
@@ -637,7 +666,7 @@ function handlePrev() {
 function handleNext() {
   if (state.screen !== 'workout') return;
   unlockAudio();
-  stopSpeech();
+  stopVoice();
   if (state.phase === 'rest') {
     enterWorkPhase(state.currentIndex, { playGong: true, announce: false });
     return;
@@ -664,6 +693,11 @@ function syncSettingsUI() {
   });
   el.toggleSound.checked = state.settings.soundEnabled;
   el.toggleVoice.checked = state.settings.voiceEnabled;
+  if (el.voiceModeLabel) {
+    el.voiceModeLabel.textContent = VOICE_CLIPS.enabled
+      ? `Eigene Audio-Clips aktiv (.${VOICE_CLIPS.format.toUpperCase()})`
+      : 'Englische System-Stimme · eigene Clips in /audio möglich';
+  }
 }
 
 function openSettings() {
@@ -714,6 +748,17 @@ function bindEvents() {
     state.settings.voiceEnabled = el.toggleVoice.checked;
     saveSettings();
   });
+
+  if (el.btnTestVoice) {
+    el.btnTestVoice.addEventListener('click', () => {
+      unlockAudio();
+      playVoiceCue({
+        clipUrl: getExerciseAudioUrl(EXERCISES[0]),
+        fallbackText: `Next: ${EXERCISES[0].name}`,
+        enabled: true,
+      });
+    });
+  }
 
   el.btnQuickSound.addEventListener('click', () => {
     state.settings.soundEnabled = !state.settings.soundEnabled;
