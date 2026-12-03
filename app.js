@@ -72,6 +72,8 @@ const el = {
   toggleVoice: document.getElementById('toggle-voice'),
   voiceModeLabel: document.getElementById('voice-mode-label'),
   btnTestVoice: document.getElementById('btn-test-voice'),
+  appVersionLabel: document.getElementById('app-version-label'),
+  btnForceUpdate: document.getElementById('btn-force-update'),
 };
 
 const state = {
@@ -80,6 +82,7 @@ const state = {
   screen: 'home', // 'home' | 'workout' | 'complete'
   phase: 'home', // 'home' | 'work' | 'rest'
   isPaused: false,
+  pendingUpdateReload: false,
   currentIndex: 0,
   phaseDurationMs: 60000,
   phaseEndTime: 0,
@@ -621,6 +624,10 @@ function exitWorkout() {
   stopTimerLoop();
   stopVoice();
   releaseWakeLock();
+  if (state.pendingUpdateReload) {
+    window.location.reload();
+    return;
+  }
   state.phase = 'home';
   state.isPaused = false;
   renderHome();
@@ -760,6 +767,10 @@ function bindEvents() {
     });
   }
 
+  if (el.btnForceUpdate) {
+    el.btnForceUpdate.addEventListener('click', forceAppUpdate);
+  }
+
   el.btnQuickSound.addEventListener('click', () => {
     state.settings.soundEnabled = !state.settings.soundEnabled;
     saveSettings();
@@ -772,6 +783,10 @@ function bindEvents() {
   el.btnNext.addEventListener('click', handleNext);
 
   el.btnCompleteHome.addEventListener('click', () => {
+    if (state.pendingUpdateReload) {
+      window.location.reload();
+      return;
+    }
     renderHome();
     setScreen('home');
   });
@@ -812,13 +827,65 @@ function bindEvents() {
   });
 }
 
+async function forceAppUpdate() {
+  if (el.btnForceUpdate) {
+    el.btnForceUpdate.disabled = true;
+    el.btnForceUpdate.textContent = 'Aktualisiere …';
+  }
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    }
+    if ('serviceWorker' in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((reg) => reg.unregister()));
+    }
+  } catch {
+    // Ignore cleanup errors and force reload
+  }
+  window.location.reload();
+}
+
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
+
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let isReloading = false;
+  let lastUpdateCheck = 0;
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || isReloading) return;
+    if (state.screen === 'workout') {
+      state.pendingUpdateReload = true;
+      return;
+    }
+    isReloading = true;
+    window.location.reload();
+  });
+
   const doRegister = () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
-      // Service worker registration failed silently
-    });
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((registration) => {
+        lastUpdateCheck = Date.now();
+        registration.update().catch(() => {});
+
+        document.addEventListener('visibilitychange', () => {
+          if (
+            document.visibilityState === 'visible' &&
+            Date.now() - lastUpdateCheck > 15000
+          ) {
+            lastUpdateCheck = Date.now();
+            registration.update().catch(() => {});
+          }
+        });
+      })
+      .catch(() => {
+        // Service worker registration failed silently
+      });
   };
+
   if (document.readyState === 'complete') {
     doRegister();
   } else {
